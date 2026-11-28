@@ -392,3 +392,15 @@ footer { padding-top: 24px; padding-bottom: 48px; color: var(--muted); font-size
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .card { opacity: 1; }
 }
+
+/* Vanta.js 3D Interactive Background */
+#vanta-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media print {
+  #vanta-bg { display: none; }
+}
