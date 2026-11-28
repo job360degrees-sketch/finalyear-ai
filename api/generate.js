@@ -70,31 +70,29 @@ module.exports = async (req, res) => {
   let lastErr = "";
   for (const m of models) {
     try {
-      const r = await fetch(
-        `https://googleapis.com{encodeURIComponent(m)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": process.env.GEMINI_API_KEY.trim(),
+      const url = `https://googleapis.com{encodeURIComponent(m)}:generateContent`;
+      const r = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY.trim(),
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: buildPrompt(b) }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.7,
+            maxOutputTokens: 16384,
+            thinkingConfig: { thinkingLevel: "LOW" },
           },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: buildPrompt(b) }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.7,
-              maxOutputTokens: 16384,
-              thinkingConfig: { thinkingLevel: "LOW" },
-            },
-          }),
-        }
-      );
+        }),
+      });
       if (!r.ok) {
         const t = await r.text();
         lastErr = `Google error ${r.status} (${m}): ${t.slice(0, 160)}`;
         console.error(lastErr);
-        if (r.status === 401 || r.status === 403) break; // invalid key, other models will fail too
-        continue; // try next model on 400/404/429/5xx
+        if (r.status === 401 || r.status === 403) break;
+        continue;
       }
       const data = await r.json();
       const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
