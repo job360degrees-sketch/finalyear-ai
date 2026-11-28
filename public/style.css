@@ -429,3 +429,7 @@ footer { padding-top: 24px; padding-bottom: 84px; color: var(--muted); font-size
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .card { opacity: 1; }
 }
+html { background: #090b10; }
+body { background: transparent !important; }
+#vanta-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.top, main, footer { position: relative; z-index: 1; }
