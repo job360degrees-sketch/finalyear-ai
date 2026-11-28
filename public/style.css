@@ -68,3 +68,15 @@ footer { padding: 24px 0 48px; color: var(--muted); font-size: .9rem; }
 .chat-form textarea { flex: 1; min-height: 44px; max-height: 90px; margin: 0; padding: 8px 10px; font-size: .9rem; }
 .chat-form button { padding: 8px 14px; font-size: .88rem; }
 @media print { #network-3d, #mentor, #mentor-drawer, #mentor-fab, #standby-mentor-btn, .top, #form, #status, #ideas, footer, .actions, .copy-btn { display: none !important; } }
+
+.copper-btn { background: var(--copper) !important; }
+
+/* Share bar */
+.share { max-width: 860px; margin: 24px auto 0; padding: 0 20px; position: relative; z-index: 1; }
+.share-label { margin: 0 0 8px; font: 600 .95rem var(--head); color: var(--muted); }
+.share-icons { display: inline-flex; gap: 6px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.share-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #111; cursor: pointer; text-decoration: none; transition: background .15s ease, transform .15s ease; }
+.share-btn:hover { background: #eef2f7; transform: translateY(-2px); }
+.share-btn:focus-visible { outline: 3px solid var(--copper); outline-offset: 2px; }
+.share-note { display: block; min-height: 1.4em; margin-top: 8px; color: var(--muted); font-size: .9rem; }
+@media print { .share { display: none !important; } }
