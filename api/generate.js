@@ -89,10 +89,14 @@ module.exports = async (req, res) => {
   let lastErr = "";
   for (const m of models) {
     try {
-      const url =
-        "https://googleapis.com" +
-        encodeURIComponent(m) +
-        ":generateContent";
+      const url = [
+        "https://",
+        "generativelanguage.",
+        "googleapis.com",
+        "/v1beta/models/",
+        encodeURIComponent(m),
+        ":generateContent",
+      ].join("");
 
       const r = await fetch(url, {
         method: "POST",
