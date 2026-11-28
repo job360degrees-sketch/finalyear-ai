@@ -379,32 +379,35 @@ function renderPlan(p) {
 }
 
 // 3D Cursor-Reactive Dark Background + Vanta.NET
-(function init3DCursorBackground() {
-  const vantaTarget = document.getElementById("vanta-bg");
-  const auroraTarget = document.getElementById("ambient-aurora");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduceMotion) return;
+(function initVantaBackground() {
+  const target = document.getElementById("vanta-bg");
+  if (!target || !window.VANTA || !window.VANTA.NET) return;
 
-  let vantaEffect = null;
-  if (vantaTarget && window.VANTA && window.VANTA.NET) {
-    vantaEffect = window.VANTA.NET({
-      el: vantaTarget,
-      mouseControls: true,
-      touchControls: true,
-      gyroControls: false,
-      minHeight: 200.0,
-      minWidth: 200.0,
-      scale: 1.0,
-      scaleMobile: 1.0,
-      color: 0x7aa2f7,
-      backgroundColor: 0x090b10,
-      backgroundAlpha: 0.0,
-      points: 12.0,
-      maxDistance: 22.0,
-      spacing: 16.0,
-      showDots: true,
-    });
-  }
+  const effect = window.VANTA.NET({
+    el: target,
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200.0,
+    minWidth: 200.0,
+    scale: 1.0,
+    scaleMobile: 1.0,
+    color: 0x94a3b8,        // Silver-slate 3D particle lines
+    backgroundColor: 0x090b10,
+    backgroundAlpha: 0.0,   // Lets your dark gradient shine through
+    points: 12.0,
+    maxDistance: 22.0,
+    spacing: 16.0,
+    showDots: true,
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (effect && typeof effect.onMouseMove === "function") {
+      effect.onMouseMove(e.clientX, e.clientY);
+    }
+  });
+})();
+
 
   let targetX = 0, targetY = 0;
   let currentX = 0, currentY = 0;
