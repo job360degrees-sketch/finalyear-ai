@@ -1,0 +1,7 @@
+{
+  "name": "finalyear-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI project idea and mini-project guide for CSE/ECE final-year students",
+  "engines": { "node": ">=18" }
+}
