@@ -1,4 +1,136 @@
-:root {
+---
+
+### Step 3: Add Chat Styles to Your CSS (`style.css`)
+Open your **`style.css`** file, scroll all the way to the bottom, and paste these styles after your existing rules:
+
+```css
+/* Persistent Project Mentor Panel */
+.mentor-panel {
+  margin-top: 28px;
+  box-shadow: 6px 6px 0 var(--copper);
+}
+
+.mentor-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mentor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+
+.chip {
+  font: 500 0.82rem var(--head);
+  padding: 6px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  box-shadow: 2px 2px 0 var(--pcb);
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--pcb);
+  color: var(--card);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.clear-btn {
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  box-shadow: none;
+}
+
+.chat-log {
+  max-height: 440px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.chat-msg {
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  max-width: 88%;
+  animation: slideUpFade 0.25s ease both;
+}
+
+.chat-msg.bot {
+  background: var(--card);
+  align-self: flex-start;
+  box-shadow: 3px 3px 0 var(--pcb);
+}
+
+.chat-msg.user {
+  background: var(--ink);
+  color: var(--paper);
+  align-self: flex-end;
+  box-shadow: 3px 3px 0 var(--copper);
+}
+
+.chat-role {
+  font: 700 0.75rem var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+  margin-bottom: 4px;
+}
+
+.msg-body p { margin: 0.35em 0; white-space: pre-wrap; }
+.msg-body p:first-child { margin-top: 0; }
+.msg-body p:last-child { margin-bottom: 0; }
+.msg-body pre { margin: 8px 0; }
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.chat-form textarea {
+  flex: 1;
+  padding: 10px;
+  font: 1rem var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  resize: vertical;
+  min-height: 48px;
+}
+
+.chat-form textarea:focus {
+  border-color: var(--pcb);
+  box-shadow: 3px 3px 0 var(--pcb);
+  outline: none;
+}
+
+@media print {
+  .mentor-panel { display: none; }
+}
+
+
+/* :root {
   --paper: #eef3f2;
   --ink: #12263a;
   --muted: #51647a;
@@ -270,4 +402,4 @@ footer { padding-top: 24px; padding-bottom: 48px; color: var(--muted); font-size
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .card { opacity: 1; }
-}
+} */
