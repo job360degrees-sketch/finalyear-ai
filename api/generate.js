@@ -57,24 +57,36 @@ module.exports = async (req, res) => {
   if (!b.branch) return res.status(400).json({ error: "Choose CSE or ECE." });
   if (b.action === "plan" && !b.idea.title) return res.status(400).json({ error: "Pick an idea first." });
 
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: buildPrompt(b) }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 8192 },
-        }),
+  const models = [...new Set([MODEL, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"])];
+  let lastErr = "";
+  for (const m of models) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY.trim() },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: buildPrompt(b) }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 8192 },
+          }),
+        }
+      );
+      if (!r.ok) {
+        const t = await r.text();
+        lastErr = `Google error ${r.status} (${m}): ${t.slice(0, 160)}`;
+        console.error(lastErr);
+        if (r.status === 400 || r.status === 401 || r.status === 403) break; // key problem, other models will fail too
+        continue; // try next model on 404/429/5xx
       }
-    );
-    if (!r.ok) return res.status(502).json({ error: "AI service is busy. Try again in a minute." });
-    const data = await r.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
-    return res.status(200).json(parsed);
-  } catch {
-    return res.status(502).json({ error: "Could not build a valid answer. Please try again." });
+      const data = await r.json();
+      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+      return res.status(200).json(parsed);
+    } catch (e) {
+      lastErr = `Parse/network error (${m}): ${String(e.message).slice(0, 100)}`;
+      console.error(lastErr);
+    }
   }
+  return res.status(502).json({ error: lastErr || "AI is unavailable. Try again." });
 };
