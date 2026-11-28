@@ -306,6 +306,28 @@ function renderPlan(p) {
     h("h2", {}, "How it works"), h("p", {}, p.working_principle),
     h("h2", {}, "Block diagram"), h("ul", { class: "flow" }, (p.block_diagram || []).map((x) => h("li", {}, x))),
     h("h2", {}, "Parts and tools"), h("div", { style: "overflow-x:auto" }, comps),
+    h("p", { class: "hint" }, "Estimated total: ₹" + total + ". Prices are approximate."),
+    h("h2", {}, "Timeline"),
+    (p.timeline || []).map((t) => h("div", {}, h("h3", {}, t.week), list(t.tasks))),
+    h("h2", {}, "Report outline"),
+    (p.report_outline || []).map((c) => h("div", {}, h("h3", {}, c.chapter), list(c.points))),
+    h("h2", {}, "Viva questions"),
+    (p.viva || []).map((v) => h("details", {}, h("summary", {}, v.q), h("p", {}, v.a))),
+    h("h2", {}, "Starter code" + (p.starter_code?.language ? " (" + p.starter_code.language + ")" : "")),
+    makeCodeBlock(p.starter_code?.code || ""),
+    h("div", { class: "actions" },
+      h("button", { type: "button", onclick: () => window.print() }, "Save as PDF / Print"),
+      h("button", {
+        type: "button",
+        style: "background:var(--copper)",
+        onclick: () => {
+          mentorPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          inputEl.focus();
+        },
+      }, "Ask Mentor about this plan ↓")
+    )
+  );
+}
 
 
 
