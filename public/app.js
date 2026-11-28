@@ -256,50 +256,11 @@ function renderPlan(p) {
     makeCodeBlock(p.starter_code?.code || ""),
     h("div", { class: "actions" },
       h("button", { type: "button", onclick: () => window.print() }, "Save as PDF / Print"),
-      h("button", { type: "button", style: "background:var(--copper)", onclick: () => toggleDrawer(true) }, "Ask Mentor about this plan")
+      h("button", { type: "button", class: "copper-btn", onclick: () => toggleDrawer(true) }, "Ask Mentor about this plan")
     )
   );
 }
 
-(function init3DNetwork() {
-  document.documentElement.style.background = "#090b10";
-  document.body.style.background = "transparent";
-  const canvas = document.createElement("canvas");
-  canvas.id = "network-3d";
-  Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100%", height: "100%", zIndex: "0", pointerEvents: "none" });
-  document.body.prepend(canvas);
-  document.querySelectorAll(".top, main, footer").forEach((el) => { el.style.position = "relative"; el.style.zIndex = "1"; });
-  const ctx = canvas.getContext("2d");
-  let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function resize() { w = window.innerWidth; h = window.innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  resize();
-  window.addEventListener("resize", resize);
-  const COUNT = 80, SPREAD = 480, FOV = 520, LINK_DIST = 175;
-  const nodes = Array.from({ length: COUNT }, () => ({
-    x: (Math.random() - 0.5) * SPREAD * 2.2, y: (Math.random() - 0.5) * SPREAD * 1.5, z: (Math.random() - 0.5) * SPREAD * 1.6,
-    vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, vz: (Math.random() - 0.5) * 0.35,
-  }));
-  let targetRotX = 0, targetRotY = 0, rotX = 0, rotY = 0;
-  window.addEventListener("mousemove", (e) => { targetRotY = ((e.clientX / w - 0.5) * 2) * 0.7; targetRotX = -((e.clientY / h - 0.5) * 2) * 0.5; });
-  function frame() {
-    ctx.clearRect(0, 0, w, h);
-    rotX += (targetRotX - rotX) * 0.06;
-    rotY += (targetRotY - rotY) * 0.06 + 0.0012;
-    const cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-    const projected = nodes.map((p) => {
-      p.x += p.vx; p.y += p.vy; p.z += p.vz;
-      if (Math.abs(p.x) > SPREAD * 1.2) p.vx *= -1;
-      if (Math.abs(p.y) > SPREAD * 0.85) p.vy *= -1;
-      if (Math.abs(p.z) > SPREAD * 0.9) p.vz *= -1;
-      const x1 = p.x * cosY - p.z * sinY, z1 = p.z * cosY + p.x * sinY;
-      const y2 = p.y * cosX - z1 * sinX, z2 = z1 * cosX + p.y * sinX;
-      const scale = FOV / (FOV + z2 + SPREAD);
-      return { sx: w / 2 + x1 * scale, sy: h / 2 + y2 * scale, scale };
-    });
-    for (let i = 0; i < projected.length; i++) {
-      for (let j = i + 1; j < projected.length; j++) {
-        const a = projected[i], b = projected[j], dist = Math.hypot(a.sx - b.sx, a.sy - b.sy);
-        if (dist < LINK_DIST) {
 (function init3DNetwork() {
   document.documentElement.style.background = "#090b10";
   document.body.style.background = "transparent";
