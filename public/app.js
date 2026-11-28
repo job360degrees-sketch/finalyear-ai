@@ -313,3 +313,72 @@ function renderPlan(p) {
   }
   frame();
 })();
+
+// ---- Share bar (X, Slack, Facebook, LinkedIn, Discord, WhatsApp) ----
+(function shareBar() {
+  const SITE = location.origin;
+  const TEXT = "Free AI guide for CSE/ECE final-year projects: ideas, parts list, timeline, report outline and viva questions.";
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const icon = (...parts) => { const v = s("svg", { viewBox: "0 0 24 24", width: "26", height: "26", "aria-hidden": "true" }); parts.forEach((p) => v.append(p)); return v; };
+
+  const icons = {
+    x: () => icon(s("path", { fill: "currentColor", d: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" })),
+    slack: () => icon(
+      s("rect", { x: "10", y: "2", width: "3.2", height: "8.5", rx: "1.6", fill: "#36C5F0" }),
+      s("rect", { x: "13.5", y: "10", width: "8.5", height: "3.2", rx: "1.6", fill: "#2EB67D" }),
+      s("rect", { x: "10.8", y: "13.5", width: "3.2", height: "8.5", rx: "1.6", fill: "#ECB22E" }),
+      s("rect", { x: "2", y: "10.8", width: "8.5", height: "3.2", rx: "1.6", fill: "#E01E5A" })),
+    facebook: () => icon(
+      s("circle", { cx: "12", cy: "12", r: "10", fill: "#1877F2" }),
+      s("path", { fill: "#fff", d: "M13.5 21v-7.5h2.5l.4-3h-2.9V8.7c0-.9.3-1.5 1.5-1.5h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8v3h2.6V21z" })),
+    linkedin: () => icon(
+      s("rect", { x: "2", y: "2", width: "20", height: "20", rx: "3", fill: "#0A66C2" }),
+      s("circle", { cx: "7.2", cy: "7.6", r: "1.6", fill: "#fff" }),
+      s("rect", { x: "5.8", y: "10", width: "2.8", height: "8", fill: "#fff" }),
+      s("path", { fill: "#fff", d: "M10.4 10h2.7v1.1c.4-.7 1.3-1.3 2.6-1.3 2.6 0 3.1 1.7 3.1 3.9V18h-2.8v-3.8c0-.9 0-2-1.3-2s-1.5 1-1.5 2V18h-2.8z" })),
+    discord: () => icon(
+      s("rect", { x: "2", y: "4.5", width: "20", height: "14", rx: "6", fill: "#5865F2" }),
+      s("circle", { cx: "8.7", cy: "11.7", r: "2", fill: "#fff" }),
+      s("circle", { cx: "15.3", cy: "11.7", r: "2", fill: "#fff" })),
+    whatsapp: () => icon(
+      s("circle", { cx: "12", cy: "12", r: "10", fill: "#25D366" }),
+      s("circle", { cx: "12", cy: "11.8", r: "6", fill: "none", stroke: "#fff", "stroke-width": "1.8" }),
+      s("path", { fill: "#fff", d: "M5.5 19.5l1.2-3.6 2.4 2.4z" }),
+      s("path", { fill: "#fff", d: "M9.6 8.8c.3 2.4 2.1 4.2 4.6 4.7l.9-1-1.6-.8-.6.6c-.8-.4-1.6-1.1-2-2l.6-.6-.8-1.6z" })),
+  };
+
+  const q = encodeURIComponent;
+  const links = [
+    ["X", "x", "https://twitter.com/intent/tweet?text=" + q(TEXT) + "&url=" + q(SITE)],
+    ["Slack", "slack", null, "Link copied. Paste it in Slack."],
+    ["Facebook", "facebook", "https://www.facebook.com/sharer/sharer.php?u=" + q(SITE)],
+    ["LinkedIn", "linkedin", "https://www.linkedin.com/sharing/share-offsite/?url=" + q(SITE)],
+    ["Discord", "discord", null, "Link copied. Paste it in Discord."],
+    ["WhatsApp", "whatsapp", "https://wa.me/?text=" + q(TEXT + " " + SITE)],
+  ];
+
+  const note = document.createElement("span");
+  note.className = "share-note"; note.setAttribute("role", "status");
+  const bar = document.createElement("div"); bar.className = "share-icons";
+
+  async function copy(msg) {
+    try { await navigator.clipboard.writeText(SITE); note.textContent = msg; }
+    catch { note.textContent = "Copy this link: " + SITE; }
+  }
+
+  for (const [name, key, url, msg] of links) {
+    let el;
+    if (url) { el = document.createElement("a"); el.href = url; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+    else { el = document.createElement("button"); el.type = "button"; el.addEventListener("click", () => copy(msg)); }
+    el.className = "share-btn"; el.title = "Share on " + name; el.setAttribute("aria-label", "Share on " + name);
+    el.append(icons[key]());
+    bar.append(el);
+  }
+
+  const wrap = document.createElement("section");
+  wrap.className = "share"; wrap.setAttribute("aria-label", "Share this website");
+  const label = document.createElement("p"); label.className = "share-label"; label.textContent = "Share this with your classmates";
+  wrap.append(label, bar, note);
+  document.querySelector("footer").before(wrap);
+})();
