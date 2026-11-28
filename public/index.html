@@ -1,14 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FinalYear AI: project ideas and guides for CSE and ECE</title>
-  <meta name="description" content="Free AI guide for final-year CSE and ECE students: project ideas, components, timeline, report outline and viva questions.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FinalYear AI — Project Planner</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="top">
@@ -17,35 +16,58 @@
   </header>
 
   <main>
-    <form id="form" class="panel" autocomplete="off">
+    <form id="form" class="panel">
       <div class="row">
-        <label>Branch
-          <select name="branch" required><option>CSE</option><option>ECE</option></select>
+        <label>
+          Branch
+          <select name="branch">
+            <option value="CSE">CSE</option>
+            <option value="ECE">ECE</option>
+          </select>
         </label>
-        <label>Skill level
-          <select name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+        <label>
+          Skill level
+          <select name="level">
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
         </label>
-        <label>Budget (₹)
-          <input name="budget" type="number" min="0" max="100000" value="3000" required>
+        <label>
+          Budget (₹)
+          <input type="number" name="budget" value="3000" min="0" max="100000" step="500" required />
         </label>
-        <label>Weeks available
-          <input name="weeks" type="number" min="1" max="52" value="8" required>
+        <label>
+          Weeks available
+          <input type="number" name="weeks" value="8" min="1" max="52" required />
         </label>
       </div>
-      <label>Interests (optional)
-        <input name="interests" maxlength="200" placeholder="e.g. IoT, agriculture, machine learning, healthcare">
+
+      <label>
+        Interests / Project Idea Details (optional)
+        <textarea
+          name="interests"
+          rows="4"
+          placeholder="Describe your idea, target users, features, or problem statement in detail…"
+        ></textarea>
       </label>
+
       <button id="go" type="submit">Suggest project ideas</button>
     </form>
 
     <p id="status" role="status" aria-live="polite"></p>
-    <section id="ideas" class="cards" aria-label="Project ideas"></section>
-    <article id="plan" aria-label="Project plan"></article>
+    <section id="ideas" class="cards"></section>
+    <section id="plan"></section>
   </main>
 
   <footer>
-    <p>AI suggestions can be wrong. Check prices and part availability, and confirm the topic with your guide before you start.</p>
+    AI suggestions can be wrong. Check prices and part availability, and confirm the topic with your guide before you start.
   </footer>
+
+  <!-- Vanta.js 3D Interactive Background -->
+  <div id="vanta-bg" aria-hidden="true"></div>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <script src="app.js"></script>
 </body>
 </html>
