@@ -378,36 +378,136 @@ function renderPlan(p) {
   );
 }
 
-// 3D Cursor-Reactive Dark Background + Vanta.NET
-(function initVantaBackground() {
-  const target = document.getElementById("vanta-bg");
-  if (!target || !window.VANTA || !window.VANTA.NET) return;
+// Self-Contained 3D Silver-Slate Particle Network (No external CDN needed)
+(function init3DNetwork() {
+  const old = document.getElementById("vanta-bg");
+  if (old) old.remove();
 
-  const effect = window.VANTA.NET({
-    el: target,
-    mouseControls: true,
-    touchControls: true,
-    gyroControls: false,
-    minHeight: 200.0,
-    minWidth: 200.0,
-    scale: 1.0,
-    scaleMobile: 1.0,
-    color: 0x94a3b8,        // Silver-slate 3D particle lines
-    backgroundColor: 0x090b10,
-    backgroundAlpha: 0.0,   // Lets your dark gradient shine through
-    points: 12.0,
-    maxDistance: 22.0,
-    spacing: 16.0,
-    showDots: true,
+  document.documentElement.style.background = "#090b10";
+  document.body.style.background = "transparent";
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "network-3d";
+  Object.assign(canvas.style, {
+    position: "fixed",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    zIndex: "0",
+    pointerEvents: "none",
   });
+  document.body.prepend(canvas);
+
+  document.querySelectorAll(".top, main, footer").forEach((el) => {
+    el.style.position = "relative";
+    el.style.zIndex = "1";
+  });
+
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const COUNT = 75;
+  const SPREAD = 480;
+  const FOV = 520;
+  const LINK_DIST = 165;
+
+  const nodes = Array.from({ length: COUNT }, () => ({
+    x: (Math.random() - 0.5) * SPREAD * 2.2,
+    y: (Math.random() - 0.5) * SPREAD * 1.5,
+    z: (Math.random() - 0.5) * SPREAD * 1.6,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: (Math.random() - 0.5) * 0.35,
+    vz: (Math.random() - 0.5) * 0.35,
+  }));
+
+  let targetRotX = 0, targetRotY = 0;
+  let rotX = 0, rotY = 0;
 
   window.addEventListener("mousemove", (e) => {
-    if (effect && typeof effect.onMouseMove === "function") {
-      effect.onMouseMove(e.clientX, e.clientY);
-    }
+    const nx = (e.clientX / w - 0.5) * 2;
+    const ny = (e.clientY / h - 0.5) * 2;
+    targetRotY = nx * 0.65;
+    targetRotX = -ny * 0.45;
   });
-})();
 
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+
+    rotX += (targetRotX - rotX) * 0.06;
+    rotY += (targetRotY - rotY) * 0.06 + 0.0012;
+
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    const projected = nodes.map((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.z += p.vz;
+
+      if (Math.abs(p.x) > SPREAD * 1.2) p.vx *= -1;
+      if (Math.abs(p.y) > SPREAD * 0.85) p.vy *= -1;
+      if (Math.abs(p.z) > SPREAD * 0.9) p.vz *= -1;
+
+      // 3D Y-axis rotation
+      const x1 = p.x * cosY - p.z * sinY;
+      const z1 = p.z * cosY + p.x * sinY;
+      // 3D X-axis rotation
+      const y2 = p.y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + p.y * sinX;
+
+      const scale = FOV / (FOV + z2 + SPREAD);
+      return {
+        sx: w / 2 + x1 * scale,
+        sy: h / 2 + y2 * scale,
+        z: z2,
+        scale,
+      };
+    });
+
+    // Draw 3D silver-slate connecting lines
+    for (let i = 0; i < projected.length; i++) {
+      for (let j = i + 1; j < projected.length; j++) {
+        const a = projected[i], b = projected[j];
+        const dx = a.sx - b.sx;
+        const dy = a.sy - b.sy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < LINK_DIST) {
+          const alpha = (1 - dist / LINK_DIST) * 0.42 * Math.min(a.scale, b.scale);
+          ctx.strokeStyle = "rgba(180, 198, 220, " + alpha.toFixed(3) + ")";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw 3D silver-white glowing nodes
+    for (const pt of projected) {
+      const r = Math.max(1.4, 2.8 * pt.scale);
+      const alpha = Math.min(0.9, 0.35 + pt.scale * 0.45);
+      ctx.fillStyle = "rgba(226, 232, 240, " + alpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  frame();
+})();
 
   let targetX = 0, targetY = 0;
   let currentX = 0, currentY = 0;
