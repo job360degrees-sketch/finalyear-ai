@@ -1,7 +1,24 @@
 // Project workspace: saved projects, daily checklist, logbook, guide update, part swap, share link.
 (function () {
   const KEY = "fy.projects";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const validPlan = (p) =>
+    p && typeof p === "object" &&
+    typeof p.title === "string" && p.title.trim().length > 0 &&
+    (p.timeline == null || (Array.isArray(p.timeline) && p.timeline.every((w) => w && typeof w === "object" &&
+      typeof w.week === "string" &&
+      (w.tasks == null || (Array.isArray(w.tasks) && w.tasks.every((t) => typeof t === "string")))))) &&
+    (p.components == null || (Array.isArray(p.components) && p.components.every((c) => c && typeof c === "object" &&
+      typeof c.name === "string")));
+  const load = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY));
+      if (!Array.isArray(parsed)) return [];
+      const valid = parsed.filter((p) => p && typeof p.id === "string" && validPlan(p.plan) &&
+        (!("weeks" in p) || Array.isArray(p.weeks)));
+      if (valid.length !== parsed.length) save(valid);
+      return valid;
+    } catch { return []; }
+  };
   const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} };
   const today = () => new Date().toLocaleDateString("en-IN");
   const api = async (body) => {
@@ -122,6 +139,6 @@
 
   // Open a shared read-only plan
   const m = location.hash.match(/^#plan=(.+)$/);
-  if (m) { try { const sp = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (sp && sp.title) { const l = load(); const np = mk(sp, {}); l.push(np); save(l); history.replaceState(null, "", location.pathname); } } catch {} }
+  if (m) { try { const sp = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (validPlan(sp)) { const l = load(); const np = mk(sp, {}); l.push(np); save(l); history.replaceState(null, "", location.pathname); } } catch {} }
   renderList();
 })();
